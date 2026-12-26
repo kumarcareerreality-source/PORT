@@ -1,1 +1,869 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CyberShield AI</title><link rel="stylesheet" href="/static/style.css"></head><body><header><b>◈ CyberShield AI</b><span>Pre-delivery moderation · {{ mode }} mode</span></header><main><section id="login"><h1>Safer conversations.</h1><p>Local academic prototype. Messages are scanned server-side.</p><input id="name" placeholder="Username" value="alice"><input id="password" type="password" value="Demo1234!"><button onclick="login()">Sign in</button><p>Demo accounts: alice, bob, charlie, admin</p></section><section id="workspace" hidden><div class="toolbar"><b id="identity"></b><button onclick="logout()">Sign out</button></div><div id="chat"><aside><h3>People</h3><div id="people"></div></aside><article><h2 id="target">Select a person</h2><div id="actions"></div><div id="messages"></div><form id="compose"><textarea id="body" maxlength="1000" placeholder="Write a message"></textarea><input type="file" id="image" accept="image/png,image/jpeg"><button>Send securely</button></form><div id="status" role="status"></div></article></div><div id="admin" hidden></div></section><p id="error" role="alert"></p></main><script src="/static/app.js"></script></body></html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Professional resume of a Cloud Specialist, Active Directory Administrator and IAM Engineer.">
+<title>Subbareddy J | Cloud Specialist Resume</title>
+
+<style>
+/* ================= GLOBAL ================= */
+
+:root {
+    --primary: #163a5f;
+    --secondary: #2563a6;
+    --bg: #f3f6fa;
+    --surface: #ffffff;
+    --text: #263445;
+    --muted: #68778a;
+    --border: #e2e8f0;
+    --accent: #dcecff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    transition: 0.3s;
+}
+
+body.dark {
+    --bg: #111827;
+    --surface: #1f2937;
+    --text: #e5e7eb;
+    --muted: #a6b3c4;
+    --border: #374151;
+    --accent: #263e5a;
+    --primary: #8bbcf0;
+    --secondary: #9ac7f5;
+}
+
+/* ================= NAVBAR ================= */
+
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.logo {
+    color: var(--primary);
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.nav-actions {
+    display: flex;
+    gap: 10px;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 7px;
+    padding: 10px 16px;
+    transition: 0.2s;
+}
+
+.primary-btn {
+    background: var(--primary);
+    color: white;
+}
+
+.secondary-btn {
+    background: var(--accent);
+    color: var(--primary);
+}
+
+button:hover {
+    transform: translateY(-2px);
+    opacity: 0.9;
+}
+
+/* ================= LAYOUT ================= */
+
+.container {
+    max-width: 1050px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+.resume {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.06);
+}
+
+/* ================= HEADER ================= */
+
+.header {
+    background: linear-gradient(120deg, #102e4b, #245b89);
+    color: white;
+    padding: 45px 50px;
+}
+
+.header h1 {
+    font-size: 34px;
+    letter-spacing: 1px;
+    margin-bottom: 5px;
+}
+
+.designation {
+    font-size: 16px;
+    color: #d5e9ff;
+    font-weight: 500;
+    margin-bottom: 18px;
+}
+
+.contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    font-size: 13px;
+    color: #e7f1fc;
+}
+
+.contact a {
+    color: white;
+    text-decoration: none;
+}
+
+.contact a:hover {
+    text-decoration: underline;
+}
+
+/* ================= CONTENT ================= */
+
+.content {
+    padding: 35px 50px;
+}
+
+section {
+    margin-bottom: 29px;
+    scroll-margin-top: 85px;
+}
+
+.section-title {
+    font-size: 18px;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 800;
+    margin-bottom: 15px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--border);
+}
+
+.summary {
+    color: var(--text);
+    font-size: 14px;
+    text-align: justify;
+}
+
+/* ================= EDUCATION ================= */
+
+.education-item,
+.experience-item,
+.project-item {
+    margin-bottom: 18px;
+    padding-left: 15px;
+    border-left: 3px solid var(--secondary);
+}
+
+.item-heading {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.item-heading h3 {
+    font-size: 15px;
+    color: var(--text);
+}
+
+.date {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.subheading {
+    color: var(--secondary);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* ================= LISTS ================= */
+
+ul {
+    padding-left: 20px;
+    margin-top: 8px;
+}
+
+li {
+    font-size: 13px;
+    margin-bottom: 6px;
+    color: var(--text);
+}
+
+li::marker {
+    color: var(--secondary);
+}
+
+/* ================= SKILLS ================= */
+
+.skills-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 13px;
+}
+
+.skill-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 13px;
+    border-radius: 8px;
+}
+
+.skill-box h4 {
+    color: var(--primary);
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.skill-box p {
+    font-size: 12px;
+    color: var(--text);
+}
+
+/* ================= CERTIFICATIONS ================= */
+
+.certification-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+
+.certification {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.cert-icon {
+    background: var(--accent);
+    color: var(--primary);
+    border-radius: 6px;
+    padding: 8px;
+    font-weight: 800;
+}
+
+/* ================= DECLARATION ================= */
+
+.declaration {
+    font-size: 13px;
+    color: var(--text);
+}
+
+.signature {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 28px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* ================= FOOTER ================= */
+
+.footer {
+    padding: 15px;
+    text-align: center;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media(max-width: 700px) {
+
+    .navbar {
+        padding: 12px 4%;
+    }
+
+    .logo {
+        font-size: 17px;
+    }
+
+    .container {
+        margin: 15px auto;
+        padding: 0 10px;
+    }
+
+    .header {
+        padding: 30px 22px;
+    }
+
+    .header h1 {
+        font-size: 27px;
+    }
+
+    .content {
+        padding: 25px 22px;
+    }
+
+    .skills-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .nav-actions button {
+        padding: 8px 10px;
+        font-size: 11px;
+    }
+}
+
+/* ================= PRINT ================= */
+
+@media print {
+
+    @page {
+        size: A4;
+        margin: 12mm;
+    }
+
+    body {
+        background: white !important;
+        color: #263445 !important;
+        font-size: 10pt;
+    }
+
+    .navbar {
+        display: none !important;
+    }
+
+    .container {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+    }
+
+    .resume {
+        box-shadow: none;
+        border: none;
+        border-radius: 0;
+    }
+
+    .header {
+        background: #163a5f !important;
+        color: white !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+        padding: 25px 30px;
+    }
+
+    .content {
+        padding: 25px 30px;
+    }
+
+    section {
+        break-inside: avoid;
+    }
+
+    .education-item,
+    .experience-item,
+    .project-item,
+    .skill-box,
+    .certification {
+        break-inside: avoid;
+    }
+
+    .skill-box,
+    .certification {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    a {
+        text-decoration: none;
+    }
+
+    .footer {
+        display: none;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ================= NAVBAR ================= -->
+
+<nav class="navbar">
+    <div class="logo">SUBBAREDDY J.</div>
+
+    <div class="nav-actions">
+        <button class="secondary-btn" onclick="toggleTheme()">
+            ◐ Theme
+        </button>
+
+        <button class="primary-btn" onclick="printResume()">
+            ↓ Download PDF
+        </button>
+    </div>
+</nav>
+
+<div class="container">
+
+<div class="resume">
+
+<!-- ================= 1. HEADER ================= -->
+
+<header class="header">
+
+    <h1>YOUR FULL NAME</h1>
+
+    <div class="designation">
+        Cloud Specialist | Active Directory Administrator | IAM Engineer
+    </div>
+
+    <div class="contact">
+
+        <span>📍 City, State, India</span>
+
+        <span>📞 +91 XXXXX XXXXX</span>
+
+        <span>✉️
+            <a href="mailto:yourname@email.com">
+                yourname@email.com
+            </a>
+        </span>
+
+        <span>LinkedIn</span>
+        <span>GitHub</span>
+        <span>Portfolio</span>
+
+    </div>
+
+</header>
+
+<div class="content">
+
+<!-- ================= 2. SUMMARY ================= -->
+
+<section id="summary">
+
+    <h2 class="section-title">Professional Summary</h2>
+
+    <p class="summary">
+        Experienced Cloud and Identity Access Management professional
+        with expertise in Active Directory administration, hybrid cloud
+        infrastructure, identity lifecycle management, and enterprise
+        security operations. Skilled in Microsoft Azure, Microsoft Entra ID,
+        Group Policy management, directory synchronization,
+        authentication, and authorization. Proficient in implementing
+        secure access controls, troubleshooting complex identity issues,
+        and automating administrative operations using PowerShell.
+        Strong understanding of security compliance, RBAC, MFA,
+        Conditional Access, and least-privilege access principles.
+        Experienced in collaborating with cross-functional teams to
+        improve infrastructure reliability, scalability, and performance.
+    </p>
+
+</section>
+
+<!-- ================= 3. EDUCATION ================= -->
+
+<section id="education">
+
+    <h2 class="section-title">Education</h2>
+
+    <div class="education-item">
+
+        <div class="item-heading">
+            <h3>Bachelor of Engineering / Technology</h3>
+            <span class="date">Year – Year</span>
+        </div>
+
+        <p class="subheading">
+            Relevant Discipline
+        </p>
+
+        <p>College / University Name</p>
+        <p class="date">CGPA: X.XX / 10 (Optional)</p>
+
+    </div>
+
+    <div class="education-item">
+
+        <div class="item-heading">
+            <h3>Higher Secondary Education (12th)</h3>
+            <span class="date">Year</span>
+        </div>
+
+        <p>School Name</p>
+        <p class="date">Percentage: XX%</p>
+
+    </div>
+
+</section>
+
+<!-- ================= 4. EXPERIENCE ================= -->
+
+<section id="experience">
+
+    <h2 class="section-title">Professional Experience</h2>
+
+    <div class="experience-item">
+
+        <div class="item-heading">
+            <h3>Company Name</h3>
+            <span class="date">Month Year – Present</span>
+        </div>
+
+        <p class="subheading">
+            Cloud Specialist / Active Directory Administrator
+        </p>
+
+        <ul>
+
+            <li>
+                Administer enterprise Active Directory environments,
+                including user accounts, security groups, organizational
+                units, domain services, and Group Policy configurations.
+            </li>
+
+            <li>
+                Manage hybrid identity integration between
+                on-premises Active Directory and Microsoft Entra ID.
+            </li>
+
+            <li>
+                Configure authentication and authorization solutions
+                including MFA, SSO, Conditional Access, and RBAC.
+            </li>
+
+            <li>
+                Troubleshoot directory synchronization, user provisioning,
+                authentication failures, and identity-related incidents.
+            </li>
+
+            <li>
+                Develop PowerShell scripts to automate user management,
+                access assignments, reporting, and repetitive
+                administrative tasks.
+            </li>
+
+            <li>
+                Monitor identity services, security logs, and
+                configuration baselines to maintain infrastructure
+                availability and security.
+            </li>
+
+            <li>
+                Collaborate with application, infrastructure, and
+                security teams to implement enterprise identity solutions.
+            </li>
+
+            <li>
+                Maintain technical documentation, standard operating
+                procedures, and Active Directory administration runbooks.
+            </li>
+
+            <li>
+                Support access reviews, compliance audits, and
+                security remediation activities.
+            </li>
+
+        </ul>
+
+    </div>
+
+</section>
+
+<!-- ================= 5. PROJECTS ================= -->
+
+<section id="projects">
+
+    <h2 class="section-title">Projects</h2>
+
+    <div class="project-item">
+
+        <h3>01. Hybrid Cloud Identity Integration</h3>
+
+        <ul>
+            <li>
+                Designed a hybrid identity management solution
+                integrating on-premises Active Directory with
+                Microsoft Entra ID.
+            </li>
+
+            <li>
+                Configured directory synchronization and
+                authentication workflows for centralized
+                identity management.
+            </li>
+
+            <li>
+                Implemented secure access policies for enterprise users.
+            </li>
+
+            <li>
+                <b>Technologies:</b> Active Directory, Microsoft Entra ID,
+                Entra Connect, Windows Server.
+            </li>
+        </ul>
+
+    </div>
+
+    <div class="project-item">
+
+        <h3>02. Identity Lifecycle Automation Using PowerShell</h3>
+
+        <ul>
+            <li>
+                Developed scripts to automate user account creation,
+                modification, access assignment, and deactivation.
+            </li>
+
+            <li>
+                Improved administrative consistency and reduced
+                repetitive manual operations.
+            </li>
+
+            <li>
+                <b>Technologies:</b> PowerShell, Active Directory,
+                Microsoft Entra ID.
+            </li>
+        </ul>
+
+    </div>
+
+    <div class="project-item">
+
+        <h3>03. Enterprise Identity Security Management</h3>
+
+        <ul>
+            <li>
+                Implemented role-based access control and
+                multi-factor authentication policies.
+            </li>
+
+            <li>
+                Reviewed access permissions and applied
+                least-privilege security principles.
+            </li>
+
+            <li>
+                <b>Technologies:</b> IAM, RBAC, MFA,
+                Conditional Access, Azure.
+            </li>
+        </ul>
+
+    </div>
+
+</section>
+
+<!-- ================= 6. TECHNICAL SKILLS ================= -->
+
+<section id="skills">
+
+    <h2 class="section-title">Technical Skills</h2>
+
+    <div class="skills-grid">
+
+        <div class="skill-box">
+            <h4>Cloud Platforms</h4>
+            <p>Microsoft Azure, Microsoft 365, AWS (if applicable)</p>
+        </div>
+
+        <div class="skill-box">
+            <h4>Identity & Access Management</h4>
+            <p>Microsoft Entra ID, IAM, RBAC, MFA, SSO,
+            Conditional Access, Identity Governance</p>
+        </div>
+
+        <div class="skill-box">
+            <h4>Directory Services</h4>
+            <p>Active Directory, AD DS, LDAP, DNS,
+            Group Policy Objects, Domain Controllers</p>
+        </div>
+
+        <div class="skill-box">
+            <h4>Cloud Synchronization</h4>
+            <p>Microsoft Entra Connect, Hybrid Identity,
+            Directory Synchronization</p>
+        </div>
+
+        <div class="skill-box">
+            <h4>Automation & Scripting</h4>
+            <p>PowerShell, Windows PowerShell,
+            Administrative Automation</p>
+        </div>
+
+        <div class="skill-box">
+            <h4>Security & Compliance</h4>
+            <p>Least Privilege, Access Reviews,
+            Privileged Access Management, Audit Logging</p>
+        </div>
+
+        <div class="skill-box">
+            <h4>Monitoring & Troubleshooting</h4>
+            <p>Event Viewer, Log Analysis,
+            Incident Management, Network Diagnostics</p>
+        </div>
+
+        <div class="skill-box">
+            <h4>Operating Systems</h4>
+            <p>Windows Server, Windows 10/11,
+            Linux (if applicable)</p>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ================= 7. CERTIFICATIONS ================= -->
+
+<section id="certifications">
+
+    <h2 class="section-title">Certifications</h2>
+
+    <div class="certification-list">
+
+        <div class="certification">
+            <span class="cert-icon">MS</span>
+            <span>
+                Microsoft Certified: Azure Administrator Associate (AZ-104)
+            </span>
+        </div>
+
+        <div class="certification">
+            <span class="cert-icon">MS</span>
+            <span>
+                Microsoft Certified: Identity and Access Administrator
+                Associate (SC-300)
+            </span>
+        </div>
+
+        <div class="certification">
+            <span class="cert-icon">MS</span>
+            <span>
+                Microsoft Certified: Azure Fundamentals (AZ-900)
+            </span>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ================= 8. DECLARATION ================= -->
+
+<section id="declaration">
+
+    <h2 class="section-title">Declaration</h2>
+
+    <p class="declaration">
+        I hereby declare that the information provided above is true
+        and accurate to the best of my knowledge and belief.
+    </p>
+
+    <div class="signature">
+
+        <div>
+            <p>Place: City, India</p>
+            <p>Date: DD/MM/YYYY</p>
+        </div>
+
+        <div style="text-align:right">
+            <p>YOUR FULL NAME</p>
+            <small>Signature</small>
+        </div>
+
+    </div>
+
+</section>
+
+</div>
+
+<!-- ================= FOOTER ================= -->
+
+<footer class="footer">
+    Professional Resume | Cloud Specialist | Active Directory & IAM
+</footer>
+
+</div>
+</div>
+
+<script>
+
+/* ================= THEME TOGGLE ================= */
+
+function toggleTheme() {
+    document.body.classList.toggle("dark");
+
+    const isDark = document.body.classList.contains("dark");
+
+    localStorage.setItem("resume-theme", isDark ? "dark" : "light");
+}
+
+/* ================= LOAD THEME ================= */
+
+if (localStorage.getItem("resume-theme") === "dark") {
+    document.body.classList.add("dark");
+}
+
+/* ================= PDF DOWNLOAD ================= */
+
+function printResume() {
+    window.print();
+}
+
+/* ================= SMOOTH SCROLL ================= */
+
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+
+    link.addEventListener("click", function(event) {
+
+        const target = document.querySelector(this.getAttribute("href"));
+
+        if (target) {
+            event.preventDefault();
+
+            target.scrollIntoView({
+                behavior: "smooth"
+            });
+        }
+
+    });
+
+});
+
+</script>
+
+</body>
+</html>
